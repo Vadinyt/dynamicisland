@@ -98,6 +98,8 @@ final class SettingsSearchCatalog {
         add(Route.BEHAVIOR,R.string.setting_shade_media,R.string.setting_shade_media_desc,R.string.search_terms_music,0);
         add(Route.NOTIFICATIONS,R.string.ui_notification_mode,R.string.ui_notification_scope,R.string.search_terms_notifications,0,R.string.ui_notification_off,R.string.ui_notification_banners,R.string.ui_notification_all,R.string.ui_notification_system_style,R.string.ui_notification_system_style_desc);
         add(Route.NOTIFICATIONS,R.string.foreground_notifications,R.string.foreground_notifications_desc,R.string.search_terms_notifications,0);
+        add(Route.NOTIFICATIONS,R.string.include_silent_notifications,R.string.include_silent_notifications_desc,R.string.search_terms_notifications,R.string.ui_notification_mode);
+        add(Route.NOTIFICATIONS,R.string.include_system_notifications,R.string.include_system_notifications_desc,R.string.search_terms_notifications,R.string.ui_notification_mode);
         add(Route.NOTIFICATIONS,R.string.setting_progress,R.string.setting_progress_desc,R.string.search_terms_download,0);
         add(Route.NOTIFICATIONS,R.string.setting_progress_foreground,R.string.setting_progress_foreground_desc,R.string.search_terms_download,R.string.setting_progress);
         add(Route.NOTIFICATIONS,R.string.setting_progress_any,R.string.setting_progress_any_desc,R.string.search_terms_download,R.string.setting_progress);

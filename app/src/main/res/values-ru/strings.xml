@@ -771,4 +771,8 @@
     <string name="backup_export_done">Настройки экспортированы.</string>
     <string name="backup_import_done">Настройки импортированы.</string>
     <string name="backup_error">Ошибка резервного копирования. Проверьте файл и повторите попытку.</string>
+    <string name="include_silent_notifications">Включить беззвучные уведомления</string>
+    <string name="include_silent_notifications_desc">Показывать подходящие уведомления низкого приоритета в режиме всех уведомлений без изменения звука и режима Не беспокоить.</string>
+    <string name="include_system_notifications">Включить системные уведомления</string>
+    <string name="include_system_notifications_desc">Показывать подходящие обычные уведомления Android и System UI. Важные предупреждения сохраняют системный интерфейс.</string>
 </resources>

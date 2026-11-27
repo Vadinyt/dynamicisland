@@ -768,4 +768,8 @@
     <string name="backup_export_done">Configurações exportadas.</string>
     <string name="backup_import_done">Configurações importadas.</string>
     <string name="backup_error">Falha na operação de backup. Verifique o arquivo e tente novamente.</string>
+    <string name="include_silent_notifications">Incluir notificações silenciosas</string>
+    <string name="include_silent_notifications_desc">Exiba notificações elegíveis de baixa prioridade no modo Todas as notificações sem alterar o som ou o Não Perturbe.</string>
+    <string name="include_system_notifications">Incluir notificações do sistema</string>
+    <string name="include_system_notifications_desc">Exiba notificações comuns elegíveis do Android e da interface do sistema. Alertas críticos mantêm a interface nativa.</string>
 </resources>

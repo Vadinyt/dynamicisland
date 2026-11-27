@@ -771,4 +771,8 @@
     <string name="backup_export_done">设置已导出。</string>
     <string name="backup_import_done">设置已导入。</string>
     <string name="backup_error">备份操作失败。请检查文件并重试。</string>
+    <string name="include_silent_notifications">包含静默通知</string>
+    <string name="include_silent_notifications_desc">在所有通知模式中显示符合条件的低优先级通知，不改变声音或勿扰模式。</string>
+    <string name="include_system_notifications">包含系统通知</string>
+    <string name="include_system_notifications_desc">显示符合条件的 Android 和系统界面普通通知。重要警告保留原生界面。</string>
 </resources>

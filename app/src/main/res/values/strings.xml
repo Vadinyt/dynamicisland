@@ -780,4 +780,8 @@
     <string name="backup_export_done">Settings exported.</string>
     <string name="backup_import_done">Settings imported.</string>
     <string name="backup_error">Backup operation failed. Check the file and try again.</string>
+    <string name="include_silent_notifications">Include silent notifications</string>
+    <string name="include_silent_notifications_desc">Show eligible low-priority notifications in All notifications mode without changing their sound or Do Not Disturb.</string>
+    <string name="include_system_notifications">Include system notifications</string>
+    <string name="include_system_notifications_desc">Show ordinary Android and System UI notifications when eligible. Critical warnings retain native UI.</string>
 </resources>

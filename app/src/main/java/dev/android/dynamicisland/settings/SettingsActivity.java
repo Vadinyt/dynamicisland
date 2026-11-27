@@ -534,6 +534,10 @@ public final class SettingsActivity extends Activity {
                         .putBoolean(ModuleSettings.KEY_ALL_NOTIFICATIONS, selected == 2).apply());
         if (mode == 3) ui.note(page, getString(R.string.ui_notification_system_style_desc));
         Switch foreground = toggle(banners, R.string.foreground_notifications, R.string.foreground_notifications_desc, ModuleSettings.KEY_FOREGROUND_NOTIFICATIONS, false);
+        Switch silent = toggle(banners, R.string.include_silent_notifications, R.string.include_silent_notifications_desc, ModuleSettings.KEY_INCLUDE_SILENT_NOTIFICATIONS, false);
+        Switch system = toggle(banners, R.string.include_system_notifications, R.string.include_system_notifications_desc, ModuleSettings.KEY_INCLUDE_SYSTEM_NOTIFICATIONS, true);
+        OneUi.setDependentsEnabled(mode == 2, OneUi.rowOf(silent));
+        OneUi.setDependentsEnabled(mode == 1 || mode == 2, OneUi.rowOf(system));
         toggle(banners, R.string.setting_peek_progress, R.string.setting_peek_progress_desc, ModuleSettings.KEY_PEEK_PROGRESS, false);
         toggle(banners, R.string.setting_peek_pull_buttons, R.string.setting_peek_pull_buttons_desc, ModuleSettings.KEY_PEEK_PULL_BUTTONS, false);
         OneUi.setDependentsEnabled(mode != 3 && (mode > 0 || flag(ModuleSettings.KEY_OTP_CARD, true)), OneUi.rowOf(foreground));

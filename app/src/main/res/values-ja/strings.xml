@@ -771,4 +771,8 @@
     <string name="backup_export_done">設定をエクスポートしました。</string>
     <string name="backup_import_done">設定をインポートしました。</string>
     <string name="backup_error">バックアップ操作に失敗しました。ファイルを確認して再試行してください。</string>
+    <string name="include_silent_notifications">サイレント通知を含める</string>
+    <string name="include_silent_notifications_desc">すべての通知モードで音やサイレントモードを変更せず、対象の低優先度通知を表示します。</string>
+    <string name="include_system_notifications">システム通知を含める</string>
+    <string name="include_system_notifications_desc">対象の Android とシステム UI の通常通知を表示します。重要な警告は標準 UI のままです。</string>
 </resources>

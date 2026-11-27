@@ -731,4 +731,8 @@
     <string name="backup_export_done">Ayarlar dışa aktarıldı.</string>
     <string name="backup_import_done">Ayarlar içe aktarıldı.</string>
     <string name="backup_error">Yedekleme işlemi başarısız. Dosyayı kontrol edip tekrar deneyin.</string>
+    <string name="include_silent_notifications">Sessiz bildirimleri dahil et</string>
+    <string name="include_silent_notifications_desc">Tüm bildirimler modunda uygun düşük öncelikli bildirimleri ses veya Rahatsız Etmeyin ayarlarını değiştirmeden göster.</string>
+    <string name="include_system_notifications">Sistem bildirimlerini dahil et</string>
+    <string name="include_system_notifications_desc">Uygun Android ve sistem arayüzü bildirimlerini göster. Kritik uyarılar yerel arayüzde kalır.</string>
 </resources>
