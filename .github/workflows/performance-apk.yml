@@ -29,11 +29,11 @@ jobs:
       - name: Validate translations
         run: python3 scripts/translations.py check
       - name: Unit tests and APK
-        run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug -PlocalVersionName=0.1.17-perf2
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug -PlocalVersionName=0.1.17-perf3
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: DynamicIsland-0.1.17-perf2
+          name: DynamicIsland-0.1.17-perf3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Test reports
