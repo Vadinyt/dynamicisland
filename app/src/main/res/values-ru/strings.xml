@@ -763,4 +763,12 @@
     <string name="search_terms_screen_recording">запись экрана запись рекордер захват таймер остановить чип выключить отключить</string>
     <string name="setting_peek_pull_buttons">Кнопки по свайпу вниз</string>
     <string name="setting_peek_pull_buttons_desc">Карточки уведомлений открываются без кнопок. Потяните карточку вниз, чтобы их показать.</string>
+    <string name="backup_export">Экспорт настроек</string>
+    <string name="backup_export_desc">Сохранить настройки и пользовательские правила в файл JSON.</string>
+    <string name="backup_import">Импорт настроек</string>
+    <string name="backup_import_desc">Восстановить ранее экспортированный файл настроек.</string>
+    <string name="backup_confirm">Заменить текущие настройки этой копией? Отсутствующие настройки вернутся к значениям по умолчанию.</string>
+    <string name="backup_export_done">Настройки экспортированы.</string>
+    <string name="backup_import_done">Настройки импортированы.</string>
+    <string name="backup_error">Ошибка резервного копирования. Проверьте файл и повторите попытку.</string>
 </resources>

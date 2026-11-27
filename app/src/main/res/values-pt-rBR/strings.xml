@@ -760,4 +760,12 @@
     <string name="search_terms_screen_recording">gravação de tela gravar gravador captura cronômetro parar chip desligar desativar</string>
     <string name="setting_peek_pull_buttons">Puxar para baixo para ver botões</string>
     <string name="setting_peek_pull_buttons_desc">Cards de notificação abrem sem seus botões. Puxe um card para baixo para exibi-los.</string>
+    <string name="backup_export">Exportar configurações</string>
+    <string name="backup_export_desc">Salve suas configurações e regras personalizadas em um arquivo JSON.</string>
+    <string name="backup_import">Importar configurações</string>
+    <string name="backup_import_desc">Restaure um arquivo de configurações exportado anteriormente.</string>
+    <string name="backup_confirm">Substituir as configurações atuais por este backup? As configurações ausentes voltam ao padrão.</string>
+    <string name="backup_export_done">Configurações exportadas.</string>
+    <string name="backup_import_done">Configurações importadas.</string>
+    <string name="backup_error">Falha na operação de backup. Verifique o arquivo e tente novamente.</string>
 </resources>

@@ -763,4 +763,12 @@
     <string name="search_terms_screen_recording">画面録画 録画 レコーダー キャプチャ タイマー 停止 チップ オフ 無効</string>
     <string name="setting_peek_pull_buttons">下に引いてボタンを表示</string>
     <string name="setting_peek_pull_buttons_desc">通知カードをボタンなしで開きます。カードを下に引くとボタンを表示します。</string>
+    <string name="backup_export">設定をエクスポート</string>
+    <string name="backup_export_desc">設定とカスタムルールを JSON ファイルに保存します。</string>
+    <string name="backup_import">設定をインポート</string>
+    <string name="backup_import_desc">以前にエクスポートした設定ファイルを復元します。</string>
+    <string name="backup_confirm">現在の設定をこのバックアップで置き換えますか？ 含まれない設定は既定値に戻ります。</string>
+    <string name="backup_export_done">設定をエクスポートしました。</string>
+    <string name="backup_import_done">設定をインポートしました。</string>
+    <string name="backup_error">バックアップ操作に失敗しました。ファイルを確認して再試行してください。</string>
 </resources>

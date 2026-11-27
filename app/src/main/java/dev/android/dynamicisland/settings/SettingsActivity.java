@@ -48,6 +48,7 @@ public final class SettingsActivity extends Activity {
     private static final int[] AUTO_COLLAPSE_CHOICES = {2, 3, 4, 6, 8, 10, 15, 20, 30};
     private static final int[] PAUSED_CHOICES = {10, 30, 60, 120, 180, 300};
 
+    private static final int EXPORT_SETTINGS = 8001, IMPORT_SETTINGS = 8002;
     private SharedPreferences prefs;
     private OneUi ui;
     private RulesScreen rules;
@@ -609,6 +610,8 @@ public final class SettingsActivity extends Activity {
         ui.category(page, getString(R.string.hub_tools), getString(R.string.desc_tools));
         LinearLayout tools = ui.card(page);
         ui.linkRow(tools, getString(R.string.diagnostics_title), getString(R.string.diagnostics_sum), () -> open(this::diagnosticsPage));
+        ui.actionRow(tools, getString(R.string.backup_export), getString(R.string.backup_export_desc), () -> chooseBackup(true));
+        ui.actionRow(tools, getString(R.string.backup_import), getString(R.string.backup_import_desc), () -> chooseBackup(false));
         ui.actionRow(tools, getString(R.string.reset_all), getString(R.string.reset_all_desc), this::confirmReset);
     }
 
@@ -617,6 +620,73 @@ public final class SettingsActivity extends Activity {
      * rules you made), so emptying it returns all of them to their original values. The module reads the empty store
      * the same way it reads any change. Clearing the app's data does not do this on LSPosed: the store is not in it.
      */
+    private void chooseBackup(boolean export) {
+        Intent picker = new Intent(export ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+        picker.addCategory(Intent.CATEGORY_OPENABLE);
+        picker.setType(export ? "application/json" : "*/*");
+        if (export) picker.putExtra(Intent.EXTRA_TITLE, "DynamicIsland-settings.json");
+        try {
+            startActivityForResult(picker, export ? EXPORT_SETTINGS : IMPORT_SETTINGS);
+        } catch (android.content.ActivityNotFoundException e) {
+            backupToast(R.string.backup_error);
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        if (requestCode == EXPORT_SETTINGS) {
+            new Thread(() -> {
+                try {
+                    byte[] bytes = SettingsBackup.encode(prefs);
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                        if (out == null) throw new java.io.IOException("No output stream");
+                        out.write(bytes);
+                    }
+                    runOnUiThread(() -> backupToast(R.string.backup_export_done));
+                } catch (Exception e) {
+                    runOnUiThread(() -> backupToast(R.string.backup_error));
+                }
+            }, "SettingsExport").start();
+        } else if (requestCode == IMPORT_SETTINGS) {
+            new Thread(() -> {
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new java.io.IOException("No input stream");
+                    Map<String, Object> values = SettingsBackup.decode(in);
+                    runOnUiThread(() -> confirmImport(values));
+                } catch (Exception e) {
+                    runOnUiThread(() -> backupToast(R.string.backup_error));
+                }
+            }, "SettingsImport").start();
+        }
+    }
+
+    private void backupToast(int message) {
+        if (!isFinishing() && !isDestroyed()) Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void confirmImport(Map<String, Object> values) {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_import)
+                .setMessage(R.string.backup_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> new Thread(() -> {
+                    boolean saved;
+                    try { saved = SettingsBackup.restore(prefs, values); }
+                    catch (RuntimeException e) { saved = false; }
+                    final boolean success = saved;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        ModuleSettings.configurePreview(prefs);
+                        refresh();
+                        backupToast(success ? R.string.backup_import_done : R.string.backup_error);
+                    });
+                }, "SettingsRestore").start())
+                .show();
+    }
+
     private void confirmReset() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.reset_all)

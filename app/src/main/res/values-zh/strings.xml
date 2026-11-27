@@ -763,4 +763,12 @@
     <string name="search_terms_screen_recording">屏幕录制 录屏 录制 截取 计时 停止 胶囊 关闭 禁用</string>
     <string name="setting_peek_pull_buttons">下拉显示按钮</string>
     <string name="setting_peek_pull_buttons_desc">通知卡片打开时不显示按钮。向下拉动卡片即可显示。</string>
+    <string name="backup_export">导出设置</string>
+    <string name="backup_export_desc">将配置和自定义规则保存为 JSON 文件。</string>
+    <string name="backup_import">导入设置</string>
+    <string name="backup_import_desc">恢复之前导出的设置文件。</string>
+    <string name="backup_confirm">是否用此备份替换当前配置？备份中缺少的设置将恢复默认值。</string>
+    <string name="backup_export_done">设置已导出。</string>
+    <string name="backup_import_done">设置已导入。</string>
+    <string name="backup_error">备份操作失败。请检查文件并重试。</string>
 </resources>

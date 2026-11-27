@@ -723,4 +723,12 @@
     <string name="recommend16_colour">İlerleme çubukları ve düğmeler duvar kâğıdınızın Material rengini izler ve duvar kâğıdıyla birlikte değişir.</string>
     <string name="island_reply_failed">Yanıt gönderilemedi. Yazdığınız metin korundu.</string>
     <string name="rules_limit_reached">En fazla 40 özel kural ekleyebilirsiniz. Önce mevcut bir kuralı düzenleyin veya silin.</string>
+    <string name="backup_export">Ayarları dışa aktar</string>
+    <string name="backup_export_desc">Yapılandırmayı ve özel kuralları JSON dosyasına kaydet.</string>
+    <string name="backup_import">Ayarları içe aktar</string>
+    <string name="backup_import_desc">Daha önce dışa aktarılan ayar dosyasını geri yükle.</string>
+    <string name="backup_confirm">Mevcut ayarlar bu yedekle değiştirilsin mi? Yedekte bulunmayan ayarlar varsayılan değerlere döner.</string>
+    <string name="backup_export_done">Ayarlar dışa aktarıldı.</string>
+    <string name="backup_import_done">Ayarlar içe aktarıldı.</string>
+    <string name="backup_error">Yedekleme işlemi başarısız. Dosyayı kontrol edip tekrar deneyin.</string>
 </resources>

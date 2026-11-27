@@ -772,4 +772,12 @@
     <string name="search_terms_screen_recording">screen recording record recorder capture timer stop chip off disable</string>
     <string name="setting_peek_pull_buttons">Pull down for buttons</string>
     <string name="setting_peek_pull_buttons_desc">Notification cards open without their buttons. Pull a card down to show them.</string>
+    <string name="backup_export">Export settings</string>
+    <string name="backup_export_desc">Save your configuration and custom rules as a JSON file.</string>
+    <string name="backup_import">Import settings</string>
+    <string name="backup_import_desc">Restore a previously exported settings file.</string>
+    <string name="backup_confirm">Replace the current configuration with this backup? Settings absent from the backup return to defaults.</string>
+    <string name="backup_export_done">Settings exported.</string>
+    <string name="backup_import_done">Settings imported.</string>
+    <string name="backup_error">Backup operation failed. Check the file and try again.</string>
 </resources>

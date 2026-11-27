@@ -763,4 +763,12 @@
     <string name="search_terms_screen_recording">화면 녹화 녹화기 캡처 타이머 중지 칩 끄기 해제</string>
     <string name="setting_peek_pull_buttons">아래로 당겨 버튼 보기</string>
     <string name="setting_peek_pull_buttons_desc">알림 카드를 버튼 없이 엽니다. 카드를 아래로 당기면 버튼을 보여 줍니다.</string>
+    <string name="backup_export">설정 내보내기</string>
+    <string name="backup_export_desc">구성과 사용자 규칙을 JSON 파일로 저장합니다.</string>
+    <string name="backup_import">설정 가져오기</string>
+    <string name="backup_import_desc">이전에 내보낸 설정 파일을 복원합니다.</string>
+    <string name="backup_confirm">현재 구성을 이 백업으로 바꾸시겠습니까? 백업에 없는 설정은 기본값으로 돌아갑니다.</string>
+    <string name="backup_export_done">설정을 내보냈습니다.</string>
+    <string name="backup_import_done">설정을 가져왔습니다.</string>
+    <string name="backup_error">백업 작업에 실패했습니다. 파일을 확인하고 다시 시도하세요.</string>
 </resources>
