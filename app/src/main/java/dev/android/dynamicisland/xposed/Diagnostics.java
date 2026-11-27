@@ -137,6 +137,11 @@ public final class Diagnostics {
         }
     }
 
+    private static boolean priorityFact(String key) {
+        return key.equals("island animation frames") || key.startsWith("card material")
+                || key.equals("transition blur") || key.equals("settings source") || key.equals("settings file");
+    }
+
     /** The report as text. */
     public static synchronized String report() {
         StringBuilder sb = new StringBuilder();
@@ -146,8 +151,9 @@ public final class Diagnostics {
         sb.append("device ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" android ").append(Build.VERSION.RELEASE)
                 .append(" sdk ").append(Build.VERSION.SDK_INT).append('\n');
         sb.append("build ").append(Build.DISPLAY).append('\n');
+        // Put performance facts first so long histories cannot hide them.
         for (Map.Entry<String, String> e : FACTS.entrySet()) {
-            sb.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
+            if (priorityFact(e.getKey())) sb.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         }
         for (Map.Entry<String, java.util.function.Supplier<String>> e : LIVE.entrySet()) {
             String value;
@@ -157,6 +163,9 @@ public final class Diagnostics {
                 value = "unavailable (" + failure.getClass().getSimpleName() + ")";
             }
             sb.append(e.getKey()).append(' ').append(value == null ? "" : value).append('\n');
+        }
+        for (Map.Entry<String, String> e : FACTS.entrySet()) {
+            if (!priorityFact(e.getKey())) sb.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         }
         int factsEnd = sb.length();
         sb.append("-- stages\n");
@@ -171,9 +180,18 @@ public final class Diagnostics {
         }
         if (!EVENTS.isEmpty()) {
             sb.append("-- recent events\n");
-            for (String line : EVENTS) {
-                sb.append(line).append('\n');
+            // Keep the newest complete event lines, but reserve space for facts and stages.
+            java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
+            int remaining = 4800;
+            for (java.util.Iterator<String> it = EVENTS.descendingIterator(); it.hasNext();) {
+                String line = it.next();
+                if (line.length() > 900) line = line.substring(0, 900) + "...";
+                if (line.length() + 1 > remaining) break;
+                remaining -= line.length() + 1;
+                recent.addFirst(line);
             }
+            if (recent.size() < EVENTS.size()) sb.append("... (older events cut)\n");
+            for (String line : recent) sb.append(line).append('\n');
         }
         if (sb.length() <= MAX_CHARS) {
             return sb.toString();

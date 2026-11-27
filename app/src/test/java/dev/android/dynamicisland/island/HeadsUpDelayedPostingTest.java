@@ -60,6 +60,22 @@ public class HeadsUpDelayedPostingTest {
         ReflectionHelpers.setField(controller,"headsUp",takeover);
         return takeover;
     }
+    @Test public void silentOptInDoesNotEnableBlockedImportance() {
+        assertTrue(HeadsUpTakeover.silentExcluded(android.app.NotificationManager.IMPORTANCE_LOW, false));
+        assertFalse(HeadsUpTakeover.silentExcluded(android.app.NotificationManager.IMPORTANCE_LOW, true));
+        assertTrue(HeadsUpTakeover.silentExcluded(android.app.NotificationManager.IMPORTANCE_NONE, true));
+        assertFalse(HeadsUpTakeover.silentExcluded(android.app.NotificationManager.IMPORTANCE_DEFAULT, false));
+    }
+
+    @Test public void lowBatteryWarningRetainsNativeUi() {
+        Context app=RuntimeEnvironment.getApplication();
+        var n=new Notification.Builder(app,"low_battery").setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setContentTitle("Battery low").setContentText("Charge phone").build();
+        var sbn=new StatusBarNotification("com.android.systemui","com.android.systemui",3,null,10055,1,0,n,android.os.Process.myUserHandle(),System.currentTimeMillis());
+        assertTrue(HeadsUpTakeover.nativeBatteryWarning(sbn));
+        assertFalse(takeover(app).take(sbn));
+    }
+
     @Test public void recoveryRetriesCannotDismissAReplacementPostingWithTheSameKey() {
         Context app=RuntimeEnvironment.getApplication();var takeover=takeover(app);
         var old=note(app,System.currentTimeMillis(),"Old message");takeover.setSnapshot(List.of(old));assertTrue(takeover.take(old));

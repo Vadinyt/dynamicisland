@@ -44,12 +44,17 @@ public class DiagnosticsReportTest {
         for (int i = 0; i < 60; i++) {
             Diagnostics.fact("test filler " + i, repeat('c', 399));
         }
+        Diagnostics.fact("island animation frames", "120 Hz sample");
+        Diagnostics.live("system ui memory heap", () -> "memory sample");
+        for (int i = 0; i < 60; i++) Diagnostics.event(repeat('x', 800));
         Diagnostics.event("test marker event last");
         String report = Diagnostics.report();
         assertTrue(report.length() <= 12000);
         assertTrue("the recent events survive", report.contains("test marker event last"));
         assertTrue(report.contains("-- stages"));
         assertTrue(report.contains("(facts cut)"));
+        assertTrue(report.contains("island animation frames 120 Hz sample"));
+        assertTrue(report.contains("system ui memory heap memory sample"));
     }
 
     @Test public void anOpenRemoteCardIsEmptyWhenItsViewIsNotInTheLayerOrHasNoSize() throws Exception {

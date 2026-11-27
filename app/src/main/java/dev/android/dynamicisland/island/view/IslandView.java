@@ -675,14 +675,18 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     /** Pops the island open on {@code item} for {@code ms}, like a banner. */
     public boolean peek(IslandItem item, long ms) {
-        if (!canPeek() || item == null) {
-            return false;
-        }
-        for (IslandItem live : scene.items) {
-            if (live.popupPriority() >= 2 && live.priority() > item.priority()) return false;
-        }
+        if (peekRejection(item) != null) return false;
         director.peek(item, ms);
         return true;
+    }
+
+    /** Check without inserting a source: failed notification claims must not replace another popup. */
+    public String peekRejection(IslandItem item) {
+        if (!canPeek() || item == null) return "island unavailable";
+        for (IslandItem live : scene.items) {
+            if (live.popupPriority() >= 2 && live.priority() > item.priority()) return "higher priority system event or call";
+        }
+        return null;
     }
 
     /** Incoming cards may replace a manual card, but never a reply or a pulled-down shade. */

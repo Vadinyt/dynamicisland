@@ -53,6 +53,8 @@ final class SettingsBackup {
         types.put(ModuleSettings.KEY_HEADS_UP_ISLAND, Kind.BOOLEAN);
         types.put(ModuleSettings.KEY_PROGRESS_NOTIFICATIONS, Kind.BOOLEAN);
         types.put(ModuleSettings.KEY_ALL_NOTIFICATIONS, Kind.BOOLEAN);
+        types.put(ModuleSettings.KEY_INCLUDE_SILENT_NOTIFICATIONS, Kind.BOOLEAN);
+        types.put(ModuleSettings.KEY_INCLUDE_SYSTEM_NOTIFICATIONS, Kind.BOOLEAN);
         types.put(ModuleSettings.KEY_SYSTEM_POPUP_STYLE, Kind.BOOLEAN);
         types.put(ModuleSettings.KEY_HIDE_PROGRESS_ORIGINALS, Kind.BOOLEAN);
         types.put(ModuleSettings.KEY_SMART_RULES, Kind.BOOLEAN);

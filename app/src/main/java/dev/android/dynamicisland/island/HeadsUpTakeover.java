@@ -118,8 +118,26 @@ final class HeadsUpTakeover {
         return !ModuleSettings.foregroundNotifications() && sbn.getPackageName().equals(sources.foregroundPackage());
     }
 
+    /** Only ordinary low-importance notifications can opt in; blocked/none remain excluded. */
+    static boolean silentExcluded(Integer importance, boolean includeSilent) {
+        return silent(importance) && (!includeSilent || importance <= android.app.NotificationManager.IMPORTANCE_NONE);
+    }
+
+    static boolean systemNotification(StatusBarNotification sbn) {
+        String pkg = sbn.getPackageName();
+        return "android".equals(pkg) || "com.android.systemui".equals(pkg);
+    }
+
+    /** Keep native low-battery warnings intact, including their settings/action buttons. */
+    static boolean nativeBatteryWarning(StatusBarNotification sbn) {
+        return "com.android.systemui".equals(sbn.getPackageName())
+                && "low_battery".equals(sbn.getNotification().getChannelId());
+    }
+
     /** Preserve eligibility and distinguish foreground suppression from grouped duplicates. */
     private String ordinaryRejection(StatusBarNotification sbn, List<StatusBarNotification> notifications) {
+        if (nativeBatteryWarning(sbn)) return "native low battery warning retained";
+        if (systemNotification(sbn) && !ModuleSettings.includeSystemNotifications()) return "system notifications excluded";
         if (!PeekSource.eligible(sbn)) return "not an ordinary notification";
         if (!ModuleSettings.experimentalRecovery()) {
             if (foregroundBlocked(sbn)) return "its app is open";
@@ -193,16 +211,16 @@ final class HeadsUpTakeover {
         try {
             if (sbn == null || !placement.ready()) return false;
             if (isOnIslandNow(sbn) || recentlyShown(sbn)) return true;
-            boolean code = sources.peeks.buildOtp(sbn) != null;
-            if (!code && !ModuleSettings.appAllowed(sbn.getPackageName())) return false;
-            if (placement.view().isSuppressedNow() || !PeekSource.eligible(sbn)
-                    || (!ModuleSettings.experimentalRecovery()
-                    && (foregroundBlocked(sbn) || !PeekSource.preferred(sbn, snapshot)))) return false;
-            if (code) return true;
+            IslandItem code = sources.peeks.buildOtp(sbn);
+            if (code == null && !ModuleSettings.appAllowed(sbn.getPackageName())) return false;
+            if (placement.view().isSuppressedNow() || ordinaryRejection(sbn, snapshot) != null || blocked.contains(sbn.getKey())) return false;
+            if (code != null) return popupAvailable(code);
             if (!(ModuleSettings.headsUpIsland() || ModuleSettings.allNotifications())) return false;
             // the island takes a banner the system makes; All notifications also shows the quieter ones by itself
             if (!ModuleSettings.allNotifications() && !systemMakesBanner(importance)) return false;
-            return sources.peeks.buildMessage(sbn) != null;
+            if (silentExcluded(importance, ModuleSettings.allNotifications() && ModuleSettings.includeSilentNotifications())) return false;
+            IslandItem item = sources.peeks.buildMessage(sbn);
+            return item != null && popupAvailable(item);
         } catch (Throwable t) {
             XLog.once("IslandController.claims", t);
             return false;
@@ -249,7 +267,7 @@ final class HeadsUpTakeover {
             }
             if (alreadyHadCard(sbn) || recentlyShown(sbn) || quietUpdate(sbn)) continue;
             String rejection = blocked.contains(sbn.getKey()) ? "do not disturb"
-                    : silent(importance.get(sbn.getKey())) ? "silent channel"
+                    : silentExcluded(importance.get(sbn.getKey()), ModuleSettings.includeSilentNotifications()) ? "silent channel"
                     : !ModuleSettings.appAllowed(sbn.getPackageName()) ? "app excluded"
                     : ordinaryRejection(sbn, snapshot);
             if (rejection != null) {
@@ -406,13 +424,25 @@ final class HeadsUpTakeover {
         return code != null && code.equals(lastOtpCode) && SystemClock.uptimeMillis() - lastOtpAt < OTP_REPEAT_WINDOW_MS;
     }
 
+    /** The same priority check is used for claims and the actual opening. */
+    private boolean popupAvailable(IslandItem item) {
+        item.transientPopup = true;
+        return placement.view().peekRejection(item) == null;
+    }
+
     /** @return whether the island really shows the card; only then is it remembered (and a code copied). */
     private boolean show(StatusBarNotification sbn, IslandItem item) {
-        if (!placement.view().canPeek()) return false;
+        if (blocked.contains(sbn.getKey()) || nativeBatteryWarning(sbn)) return false;
+        item.transientPopup = true;
+        String reason = placement.view().peekRejection(item);
+        if (reason != null) {
+            reject("popup of " + sbn.getPackageName() + ": " + reason);
+            return false; // do not replace the current peek or suppress the stock banner
+        }
         long millis = item.peekMillis > 0 ? item.peekMillis : DEFAULT_PEEK_MS;
         sources.peeks.show(item, millis);
         refreshNow.run();
-        if (!placement.view().peek(item, millis)) {
+        if (!placement.view().peek(item, millis) || !placement.view().isShowingCard(item)) {
             sources.peeks.dismiss(item);
             refreshNow.run();
             return false;
