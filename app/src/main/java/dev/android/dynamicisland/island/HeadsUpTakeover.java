@@ -60,6 +60,7 @@ final class HeadsUpTakeover {
     private final Set<String> otpChecked = new HashSet<>();
     /** Postings the "all notifications" pass already looked at. */
     private final Set<String> allChecked = new HashSet<>();
+    private final Set<String> loggedListRejections = new HashSet<>();
     private List<StatusBarNotification> snapshot = java.util.Collections.emptyList();
     private Map<String, Integer> importance = java.util.Collections.emptyMap();
     private Set<String> blocked = java.util.Collections.emptySet();
@@ -117,6 +118,16 @@ final class HeadsUpTakeover {
         return !ModuleSettings.foregroundNotifications() && sbn.getPackageName().equals(sources.foregroundPackage());
     }
 
+    /** Preserve eligibility and distinguish foreground suppression from grouped duplicates. */
+    private String ordinaryRejection(StatusBarNotification sbn, List<StatusBarNotification> notifications) {
+        if (!PeekSource.eligible(sbn)) return "not an ordinary notification";
+        if (!ModuleSettings.experimentalRecovery()) {
+            if (foregroundBlocked(sbn)) return "its app is open";
+            if (!PeekSource.preferred(sbn, notifications)) return "group child preferred";
+        }
+        return null;
+    }
+
     /** @return true when the island took the banner (the stock one must stay away) */
     boolean take(StatusBarNotification sbn) {
         if (ModuleSettings.systemPopupStyle()) return false;
@@ -138,10 +149,9 @@ final class HeadsUpTakeover {
             if (isOnIslandNow(sbn) || recentlyShown(sbn)) {
                 return true; // already on the island, or the same message just was: the banner stays away
             }
-            if (view.isSuppressedNow() || !PeekSource.eligible(sbn)
-                    || (!ModuleSettings.experimentalRecovery()
-                    && (foregroundBlocked(sbn) || !PeekSource.preferred(sbn, snapshot)))) {
-                reject("banner of " + sbn.getPackageName() + ": " + (view.isSuppressedNow() ? "island hidden" : !PeekSource.eligible(sbn) ? "not an ordinary notification" : "its app is open"));
+            String rejection = view.isSuppressedNow() ? "island hidden" : ordinaryRejection(sbn, snapshot);
+            if (rejection != null) {
+                reject("banner of " + sbn.getPackageName() + ": " + rejection);
                 return false;
             }
             // a code card is shown whatever the "notifications in the island" setting and even over an open card
@@ -219,8 +229,8 @@ final class HeadsUpTakeover {
     }
 
     /**
-     * The "all notifications" setting: a fresh notification that never became a banner (silent, or the system
-     * did not ask) still gets a card. Looks at each posting once and shows only the newest of a burst.
+     * The "all notifications" setting: eligible, non-silent notifications without a banner may get a card.
+     * Looks at each posting once and shows only the newest of a burst; Do Not Disturb remains respected.
      */
     void scanAll(List<StatusBarNotification> snapshot) {
         if (ModuleSettings.systemPopupStyle()) return;
@@ -237,9 +247,16 @@ final class HeadsUpTakeover {
             if (age > ALL_FRESH_MS || age < -OTP_CLOCK_SKEW_MS || !allChecked.add(sbn.getKey() + "@" + sbn.getPostTime())) {
                 continue;
             }
-            if (alreadyHadCard(sbn) || recentlyShown(sbn) || quietUpdate(sbn) || blocked.contains(sbn.getKey()) || silent(importance.get(sbn.getKey())) || !PeekSource.eligible(sbn) || !ModuleSettings.appAllowed(sbn.getPackageName())
-                    || (!ModuleSettings.experimentalRecovery()
-                    && (foregroundBlocked(sbn) || !PeekSource.preferred(sbn, snapshot)))) {
+            if (alreadyHadCard(sbn) || recentlyShown(sbn) || quietUpdate(sbn)) continue;
+            String rejection = blocked.contains(sbn.getKey()) ? "do not disturb"
+                    : silent(importance.get(sbn.getKey())) ? "silent channel"
+                    : !ModuleSettings.appAllowed(sbn.getPackageName()) ? "app excluded"
+                    : ordinaryRejection(sbn, snapshot);
+            if (rejection != null) {
+                // Bound diagnostic noise from repeated notification updates.
+                String reason = "list of " + sbn.getPackageName() + ": " + rejection;
+                if (loggedListRejections.size() >= MAX_OTP_CHECKED) loggedListRejections.clear();
+                if (loggedListRejections.add(reason)) reject(reason);
                 continue;
             }
             if (newest == null || sbn.getPostTime() >= newest.getPostTime()) {

@@ -28,6 +28,7 @@ final class MaterialCapture {
      * image width, so the look is the same and the cost is about a quarter (110 MB and 1.1 s down to 27 MB and 0.3 s).
      */
     private static final int SAMPLE_MAX_HEIGHT=480;
+    private static final int PREWARM_MAX_HEIGHT=360;
     private static final long PERIOD_MS=100;
     private static final long PREWARM_PERIOD_MS=3000;
     private static final long COST_REPORT_MS=10_000;
@@ -39,6 +40,8 @@ final class MaterialCapture {
         Thread t=new Thread(r,"Island material backdrop");t.setDaemon(true);return t;
     });
     private final Rect requested=new Rect();
+    // Main-thread scratch: update() is called on every pre-draw.
+    private final Rect safeBounds=new Rect();
     private final Point displaySize=new Point();
     private final Runnable tick=this::request;
     private boolean active,busy,destroyed,failed;
@@ -91,7 +94,8 @@ final class MaterialCapture {
         int oldWidth=displaySize.x,oldHeight=displaySize.y;
         host.getDisplay().getRealSize(displaySize);
         if(active&&(oldWidth!=displaySize.x||oldHeight!=displaySize.y)){epoch++;requested.setEmpty();receiver.accept(null);}
-        Rect safe=new Rect(bounds);
+        Rect safe=safeBounds;
+        safe.set(bounds);
         if(!safe.intersect(0,0,displaySize.x,displaySize.y)) { stop();return; }
         long nextPeriod=prewarming?PREWARM_PERIOD_MS:PERIOD_MS;
         boolean changedMode=periodMs!=nextPeriod;periodMs=nextPeriod;
@@ -139,7 +143,7 @@ final class MaterialCapture {
             busy=true;
             long generation=epoch,start=SystemClock.uptimeMillis();
             Rect crop=new Rect(requested);int displayWidth=displaySize.x;
-            float scale=sampleScale(crop.width(),crop.height());
+            float scale=sampleScale(crop.width(),crop.height(),periodMs==PREWARM_PERIOD_MS);
             android.view.ViewGroup.LayoutParams params=host.getRootView().getLayoutParams();
             int windowType=params instanceof WindowManager.LayoutParams ? ((WindowManager.LayoutParams)params).type : 0;
             worker.execute(() -> capture(owned,crop,scale,displayWidth,generation,start,windowType));
@@ -184,7 +188,7 @@ final class MaterialCapture {
                 if(fault!=null){fail(fault);return;}
                 if(frame!=null) {
                     receiver.accept(frame);lastPublishedAt=SystemClock.uptimeMillis();
-                    Diagnostics.fact("card material backdrop",periodMs==PREWARM_PERIOD_MS ? "compositor prewarmed while compact; 1 Hz" : "compositor below island; cropped, 10 Hz maximum");
+                    Diagnostics.fact("card material backdrop",periodMs==PREWARM_PERIOD_MS ? "compositor prewarmed while compact; nominal period 3000 ms" : "compositor below island; cropped, 10 Hz maximum");
                 }else missing();
             }catch(Throwable t){fail(t);}
             finally {
@@ -207,9 +211,14 @@ final class MaterialCapture {
         return filterCount+" filters, "+(freshBytes>>20)+" MB of arrays allocated, "+(reusedBytes>>20)+" MB reused ("
                 +(total==0?0:100*reusedBytes/total)+"%)";
     }
-    /** The capture scale for a crop: 420 px wide at most, and at most 480 rows so a full-display crop stays cheap. */
+    /** Expanded cards retain the original sampling quality. */
     static float sampleScale(int width,int height) {
-        return Math.min(1f,Math.min(SAMPLE_WIDTH/(float)width,SAMPLE_MAX_HEIGHT/(float)height));
+        return sampleScale(width,height,false);
+    }
+    /** A compact prewarm is temporary; the expanded crop replaces it at full quality. */
+    static float sampleScale(int width,int height,boolean prewarming) {
+        int maxHeight=prewarming?PREWARM_MAX_HEIGHT:SAMPLE_MAX_HEIGHT;
+        return Math.min(1f,Math.min(SAMPLE_WIDTH/(float)width,maxHeight/(float)height));
     }
     private void reportCost(long cost) {
         captures++;

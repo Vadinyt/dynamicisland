@@ -256,8 +256,12 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     void scheduleFrame() {
         if (!frameScheduled && !renderingPaused) {
+            boolean limited = ModuleSettings.limitFrameRate();
+            boolean interactive = interactiveMotion();
+            // Request the higher rate before the first vsync, not after the first animated frame.
+            if (!limited && interactive) boostFrameRate(true);
             frameScheduled = true;
-            long delay = framePacer.delayMillis(ModuleSettings.limitFrameRate(), interactiveMotion(), System.nanoTime());
+            long delay = framePacer.delayMillis(limited, interactive, System.nanoTime());
             choreographer.postFrameCallbackDelayed(this, delay);
         }
     }
@@ -1079,6 +1083,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         ticker.cancel();
         framePacer.reset();
         renderingPaused = true;
+        boostFrameRate(false);
         notifyHost();
     }
 
@@ -1104,6 +1109,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
             choreographer.removeFrameCallback(this);
             frameScheduled = false;
             ticker.cancel();
+            boostFrameRate(false);
         } else {
             scheduleTick();
             scheduleFrame();

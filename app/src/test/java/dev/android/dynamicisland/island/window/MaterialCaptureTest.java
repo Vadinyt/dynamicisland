@@ -17,6 +17,16 @@ public class MaterialCaptureTest {
         assertTrue(Math.round(700*scale)<=480);
     }
 
+    @Test public void compactPrewarmUsesFewerPixelsButExpandedQualityIsUnchanged() {
+        float warm=MaterialCapture.sampleScale(1080,2340,true);
+        float full=MaterialCapture.sampleScale(1080,2340,false);
+        assertEquals(360,Math.round(2340*warm));
+        assertEquals(480,Math.round(2340*full));
+        assertEquals(MaterialCapture.sampleScale(1080,700),MaterialCapture.sampleScale(1080,700,false),0f);
+        assertEquals(1f,MaterialCapture.sampleScale(300,200,true),0f);
+        assertTrue(warm<full);
+    }
+
     @Test public void aSmallCropIsNeverEnlarged() {
         assertEquals(1f,MaterialCapture.sampleScale(300,200),0f);
     }
